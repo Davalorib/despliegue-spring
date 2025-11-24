@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add New Musical Piece</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  </head>
+  <body>
+    <div th:replace="~{fragments/headerFragment :: header}"></div>
+
+    <main class="container">
+      <h1
+        th:text="${mode == 'edit'} ? 'Editar Pieza Musical' : 'Añadir Nueva Pieza Musical'"
+      >
+        Add New Musical Piece
+      </h1>
+
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-error"
+        th:text="${errorMessage}"
+      ></div>
+
+      <form
+        th:action="${mode == 'edit'} ? @{/piece/edit} : @{/piece/add}"
+        th:object="${pieceForm}"
+        method="post"
+        class="piece-form"
+      >
+        <!-- Campo oculto para identificar la pieza original en ediciones -->
+        <input
+          type="hidden"
+          th:field="*{originalTitle}"
+          th:if="${mode == 'edit'}"
+        />
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('title')} ? 'error'"
+        >
+          <label for="title">Título *:</label>
+          <input
+            type="text"
+            id="title"
+            th:field="*{title}"
+            required
+            placeholder="ej. Sinfonía No. 9 en Re menor Op. 125"
+            th:classappend="${#fields.hasErrors('title')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('title')}"
+            th:errors="*{title}"
+            class="error-message"
+          ></span>
+        </div>
+
+        <div class="composer-selection">
+          <div class="form-group">
+            <label>Selección de Compositor *:</label>
+
+            <!-- checkbox para activar/desactivar compositor nuevo -->
+            <div class="checkbox-group">
+              <input
+                type="checkbox"
+                id="createNewComposer"
+                th:field="*{createNewComposer}"
+                onchange="toggleComposerFields()"
+              />
+              <label for="createNewComposer" class="checkbox-label">
+                Crear nuevo compositor
+              </label>
+            </div>
+          </div>
+
+          <!-- selector de compositor existente -->
+          <div
+            class="form-group existing-composer"
+            th:classappend="${#fields.hasErrors('composerName')} ? 'error'"
+            id="existingComposerGroup"
+          >
+            <label for="composerName">Compositor Existente:</label>
+            <select
+              id="composerName"
+              th:field="*{composerName}"
+              th:classappend="${#fields.hasErrors('composerName')} ? 'cssError'"
+            >
+              <option value="">Selecciona un compositor</option>
+              <option
+                th:each="composer : ${composers}"
+                th:value="${composer.stageName}"
+                th:text="${composer.stageName + ' (' + composer.realName + ')'}"
+              ></option>
+            </select>
+            <span
+              th:if="${#fields.hasErrors('composerName')}"
+              th:errors="*{composerName}"
+              class="error-message"
+            ></span>
+          </div>
+
+          <!-- campo de texto para compositor nuevo -->
+          <div
+            class="form-group new-composer"
+            th:classappend="${#fields.hasErrors('newComposerName')} ? 'error'"
+            id="newComposerGroup"
+            style="display: none"
+          >
+            <label for="newComposerName">Nombre del Nuevo Compositor:</label>
+            <input
+              type="text"
+              id="newComposerName"
+              th:field="*{newComposerName}"
+              placeholder="ej. Johann Sebastian Bach"
+              th:classappend="${#fields.hasErrors('newComposerName')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('newComposerName')}"
+              th:errors="*{newComposerName}"
+              class="error-message"
+            ></span>
+            <small class="form-help">
+              Se abrirá el formulario para crear este compositor antes de añadir
+              la pieza
+            </small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div
+            class="form-group"
+            th:classappend="${#fields.hasErrors('year')} ? 'error'"
+          >
+            <label for="year">Año de Composición *:</label>
+            <input
+              type="number"
+              id="year"
+              th:field="*{year}"
+              min="1000"
+              max="2030"
+              placeholder="ej. 1824"
+              th:classappend="${#fields.hasErrors('year')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('year')}"
+              th:errors="*{year}"
+              class="error-message"
+            ></span>
+          </div>
+
+          <div
+            class="form-group"
+            th:classappend="${#fields.hasErrors('genre')} ? 'error'"
+          >
+            <label for="genre">Género *:</label>
+            <input
+              type="text"
+              id="genre"
+              th:field="*{genre}"
+              placeholder="ej. Sinfonía, Sonata, Concierto"
+              th:classappend="${#fields.hasErrors('genre')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('genre')}"
+              th:errors="*{genre}"
+              class="error-message"
+            ></span>
+          </div>
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('instrumentation')} ? 'error'"
+        >
+          <label for="instrumentation">Instrumentación *:</label>
+          <select
+            id="instrumentation"
+            th:field="*{instrumentation}"
+            required
+            th:classappend="${#fields.hasErrors('instrumentation')} ? 'cssError'"
+          >
+            <option value="">Selecciona una instrumentación</option>
+            <option
+              th:each="instr : ${instrumentations}"
+              th:value="${instr.name()}"
+              th:text="${instr.description}"
+            ></option>
+          </select>
+          <span
+            th:if="${#fields.hasErrors('instrumentation')}"
+            th:errors="*{instrumentation}"
+            class="error-message"
+          ></span>
+          <small class="form-help">
+            <strong>PIANO:</strong> Obras para piano<br />
+            <strong>SOLO:</strong> Instrumento individual (distinto al piano)<br />
+            <strong>CHAMBER:</strong> Conjunto pequeño<br />
+            <strong>ORCHESTRA:</strong> Orquesta completa<br />
+            <strong>VOCAL:</strong> Coro o voces solistas<br />
+            <strong>STAGE:</strong> Ópera y obras escénicas<br />
+            <strong>OTHER:</strong> Otras categorías
+          </small>
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('alternativeNamesString')} ? 'error'"
+        >
+          <label for="alternativeNamesString">Nombres Alternativos:</label>
+          <input
+            type="text"
+            id="alternativeNamesString"
+            th:field="*{alternativeNamesString}"
+            placeholder="ej. Sinfonía Coral|Sinfonía de la Alegría"
+            th:classappend="${#fields.hasErrors('alternativeNamesString')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('alternativeNamesString')}"
+            th:errors="*{alternativeNamesString}"
+            class="error-message"
+          ></span>
+          <small class="form-help"
+            >Separar múltiples nombres con | (barra vertical)</small
+          >
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('link')} ? 'error'"
+        >
+          <label for="link">Enlace (Opcional):</label>
+          <input
+            type="url"
+            id="link"
+            th:field="*{link}"
+            placeholder="https://ejemplo.com/pieza"
+            th:classappend="${#fields.hasErrors('link')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('link')}"
+            th:errors="*{link}"
+            class="error-message"
+          ></span>
+          <small class="form-help"
+            >Enlace a audio, video o más información</small
+          >
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            th:text="${mode == 'edit'} ? 'Actualizar Pieza Musical' : 'Añadir Pieza Musical'"
+          >
+            Add Musical Piece
+          </button>
+          <a th:href="@{/}" class="btn btn-secondary">Cancelar</a>
+          <a
+            th:href="@{/composer/add}"
+            class="btn btn-link"
+            th:if="${mode != 'edit'}"
+            >Añadir Compositor En Su Lugar</a
+          >
+        </div>
+      </form>
+    </main>
+
+    <script th:src="@{/js/script.js}"></script>
+    <script>
+      function toggleComposerFields() {
+        const createNewCheckbox = document.getElementById('createNewComposer');
+        const existingComposerGroup = document.getElementById(
+          'existingComposerGroup'
+        );
+        const newComposerGroup = document.getElementById('newComposerGroup');
+        const existingComposerSelect = document.getElementById('composerName');
+        const newComposerInput = document.getElementById('newComposerName');
+
+        if (createNewCheckbox.checked) {
+          existingComposerGroup.style.display = 'none';
+          newComposerGroup.style.display = 'block';
+
+          existingComposerSelect.value = '';
+          existingComposerSelect.disabled = true;
+
+          newComposerInput.disabled = false;
+          newComposerInput.focus();
+        } else {
+          existingComposerGroup.style.display = 'block';
+          newComposerGroup.style.display = 'none';
+
+          newComposerInput.value = '';
+          newComposerInput.disabled = true;
+
+          existingComposerSelect.disabled = false;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        toggleComposerFields();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/headerFragment :: header}"></head>
+
+  <body>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <div class="back-button">
+      <a th:href="@{/index}" class="button-link">Go back to index</a>
+    </div>
+    <div class="composer-info">
+      <h1 th:text="${composer.stageName()}">*</h1>
+      <p>
+        <strong>Real Name:</strong>
+        <span th:text="${composer.realName()}">*</span>
+      </p>
+      <p><strong>Biography:</strong></p>
+      <p th:text="${composer.biography()}">*</p>
+
+      <table class="info-table">
+        <tr>
+          <td><strong>Born:</strong></td>
+          <td>
+            <span th:text="${composer.birthDate()}">*</span><br />
+            <span th:text="${composer.birthPlace()}">*</span>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Died:</strong></td>
+          <td th:if="${composer.deathDate() != null}">
+            <span th:text="${composer.deathDate()}">*</span><br />
+            <span th:text="${composer.deathPlace()}">*</span>
+          </td>
+          <td th:if="${composer.deathDate() == null}">Still alive</td>
+        </tr>
+        <tr>
+          <td><strong>Nationality:</strong></td>
+          <td th:text="${composer.nationality()}">*</td>
+        </tr>
+        <tr>
+          <td><strong>Works:</strong></td>
+          <td>
+            <ul class="works-list">
+              <li th:each="piece : ${composer.pieces()}">
+                <a th:href="${piece.link()}" th:text="${piece.title()}"
+                  >Piece Title</a
+                >
+                (<span th:text="${piece.year()}">*</span>,
+                <span th:text="${piece.genre()}">*</span>)
+              </li>
+            </ul>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Images:</strong></td>
+          <td>
+            <ul class="images-list">
+              <li th:each="photo : ${composer.photos()}">
+                <img th:src="@{${photo}}" alt="Composer Image" />
+              </li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+
+      <div
+        class="form-actions"
+        style="
+          margin-top: 20px;
+          display: flex;
+          gap: 10px;
+          justify-content: center;
+        "
+      >
+        <a
+          th:href="@{'/composer/edit/' + ${composer.stageName()}}"
+          class="btn btn-primary"
+          >Editar Compositor</a
+        >
+        <form
+          th:action="@{'/composer/delete/' + ${composer.stageName()}}"
+          method="post"
+          style="display: inline"
+          onsubmit="return confirm('¿estás seguro de que quieres eliminar este compositor? Se eliminarán también todas sus piezas musicales.');"
+        >
+          <button
+            type="submit"
+            class="btn"
+            style="background-color: #dc3545; color: white"
+          >
+            🗑️ Eliminar Compositor
+          </button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

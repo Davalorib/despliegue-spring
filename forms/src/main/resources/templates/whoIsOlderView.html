@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/headerFragment :: header}"></head>
+  <body>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <div class="message-page">
+      <h2 th:text="${message}">Composer X is older than Composer Y</h2>
+
+      <div class="composer-info">
+        <div>
+          <h3 th:text="${composer1.stageName()}">Composer 1</h3>
+          <ul class="images-list">
+            <li th:each="photo : ${composer1.photos()}">
+              <img th:src="@{${photo}}" alt="Composer 1 Image" />
+            </li>
+          </ul>
+          <ul class="works-list">
+            <li th:each="piece : ${composer1.pieces()}">
+              <a th:href="${piece.link()}" th:text="${piece.title()}"></a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 th:text="${composer2.stageName()}">Composer 2</h3>
+          <ul class="images-list">
+            <li th:each="photo : ${composer2.photos()}">
+              <img th:src="@{${photo}}" alt="Composer 2 Image" />
+            </li>
+          </ul>
+          <ul class="works-list">
+            <li th:each="piece : ${composer2.pieces()}">
+              <a th:href="${piece.link()}" th:text="${piece.title()}"></a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

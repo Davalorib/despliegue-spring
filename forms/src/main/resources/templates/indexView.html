@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/headerFragment :: header}"></head>
+  <body>
+    <div class="home-page">
+      <h1>Welcome to my composers application</h1>
+      <div class="home-links">
+        <a th:href="@{/search}" class="button-link">Search composer</a>
+        <a th:href="@{/compare}" class="button-link">Compare composers</a>
+        <a th:href="@{/composer/add}" class="button-link">Add New Composer</a>
+        <a th:href="@{/piece/add}" class="button-link">Add New Musical Piece</a>
+      </div>
+    </div>
+  </body>
+</html>

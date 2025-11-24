@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add New Composer</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  </head>
+  <body>
+    <div th:replace="~{fragments/headerFragment :: header}"></div>
+
+    <main class="container">
+      <h1
+        th:text="${mode == 'edit'} ? 'Editar Compositor' : 'Añadir Nuevo Compositor'"
+      >
+        Add New Composer
+      </h1>
+
+      <!-- mensaje informativo si viene desde el formulario de pieza -->
+      <div th:if="${returnToPiece}" class="alert alert-info">
+        <p>
+          <strong
+            >🎵 Creando compositor desde formulario de pieza musical</strong
+          >
+        </p>
+        <p>
+          Después de guardar este compositor, volverás automáticamente al
+          formulario para añadir la pieza musical con este compositor
+          preseleccionado.
+        </p>
+      </div>
+
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success"
+        th:text="${successMessage}"
+      ></div>
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-error"
+        th:text="${errorMessage}"
+      ></div>
+
+      <form
+        th:action="${mode == 'edit'} ? @{/composer/edit} : @{/composer/add}"
+        th:object="${composerForm}"
+        method="post"
+        class="composer-form"
+      >
+        <!-- Campo oculto para identificar el composer original en ediciones -->
+        <input
+          type="hidden"
+          th:field="*{originalStageName}"
+          th:if="${mode == 'edit'}"
+        />
+
+        <!-- campos ocultos para preservar el flujo de retorno a pieza -->
+        <input type="hidden" name="returnToPiece" th:value="${returnToPiece}" />
+        <input
+          type="hidden"
+          name="newComposerName"
+          th:value="${newComposerName}"
+        />
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('stageName')} ? 'error'"
+        >
+          <label for="stageName">Nombre Artístico *:</label>
+          <input
+            type="text"
+            id="stageName"
+            th:field="*{stageName}"
+            required
+            placeholder="ej. Mozart, Chopin, Liszt"
+            th:classappend="${#fields.hasErrors('stageName')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('stageName')}"
+            th:errors="*{stageName}"
+            class="error-message"
+          ></span>
+          <small class="form-help"
+            >Este será usado como identificador único del compositor</small
+          >
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('realName')} ? 'error'"
+        >
+          <label for="realName">Nombre Real:</label>
+          <input
+            type="text"
+            id="realName"
+            th:field="*{realName}"
+            placeholder="ej. Johannes Chrysostomus Wolfgangus Theophilus Mozart"
+            th:classappend="${#fields.hasErrors('realName')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('realName')}"
+            th:errors="*{realName}"
+            class="error-message"
+          ></span>
+          <small class="form-help"
+            >Dejar vacío si es igual al nombre artístico</small
+          >
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('biography')} ? 'error'"
+        >
+          <label for="biography">Biografía:</label>
+          <textarea
+            id="biography"
+            th:field="*{biography}"
+            rows="4"
+            placeholder="Breve descripción de la vida y obra del compositor"
+            th:classappend="${#fields.hasErrors('biography')} ? 'cssError'"
+          ></textarea>
+          <span
+            th:if="${#fields.hasErrors('biography')}"
+            th:errors="*{biography}"
+            class="error-message"
+          ></span>
+        </div>
+
+        <div class="form-row">
+          <div
+            class="form-group"
+            th:classappend="${#fields.hasErrors('birthDate')} ? 'error'"
+          >
+            <label for="birthDate">Fecha de Nacimiento *:</label>
+            <input
+              type="date"
+              id="birthDate"
+              th:field="*{birthDate}"
+              th:classappend="${#fields.hasErrors('birthDate')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('birthDate')}"
+              th:errors="*{birthDate}"
+              class="error-message"
+            ></span>
+          </div>
+
+          <div
+            class="form-group"
+            th:classappend="${#fields.hasErrors('deathDate')} ? 'error'"
+          >
+            <label for="deathDate">Fecha de Muerte:</label>
+            <input
+              type="date"
+              id="deathDate"
+              th:field="*{deathDate}"
+              th:classappend="${#fields.hasErrors('deathDate')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('deathDate')}"
+              th:errors="*{deathDate}"
+              class="error-message"
+            ></span>
+            <small class="form-help">Dejar vacío si sigue vivo</small>
+          </div>
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('nationality')} ? 'error'"
+        >
+          <label for="nationality">Nacionalidad *:</label>
+          <input
+            type="text"
+            id="nationality"
+            th:field="*{nationality}"
+            placeholder="ej. Austriaco, Polaco, Alemán"
+            th:classappend="${#fields.hasErrors('nationality')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('nationality')}"
+            th:errors="*{nationality}"
+            class="error-message"
+          ></span>
+        </div>
+
+        <div class="form-row">
+          <div
+            class="form-group"
+            th:classappend="${#fields.hasErrors('birthPlace')} ? 'error'"
+          >
+            <label for="birthPlace">Lugar de Nacimiento:</label>
+            <input
+              type="text"
+              id="birthPlace"
+              th:field="*{birthPlace}"
+              placeholder="ej. Salzburgo, Austria"
+              th:classappend="${#fields.hasErrors('birthPlace')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('birthPlace')}"
+              th:errors="*{birthPlace}"
+              class="error-message"
+            ></span>
+          </div>
+
+          <div
+            class="form-group"
+            th:classappend="${#fields.hasErrors('deathPlace')} ? 'error'"
+          >
+            <label for="deathPlace">Lugar de Muerte:</label>
+            <input
+              type="text"
+              id="deathPlace"
+              th:field="*{deathPlace}"
+              placeholder="ej. Viena, Austria"
+              th:classappend="${#fields.hasErrors('deathPlace')} ? 'cssError'"
+            />
+            <span
+              th:if="${#fields.hasErrors('deathPlace')}"
+              th:errors="*{deathPlace}"
+              class="error-message"
+            ></span>
+            <small class="form-help">Dejar vacío si sigue vivo</small>
+          </div>
+        </div>
+
+        <div
+          class="form-group"
+          th:classappend="${#fields.hasErrors('photosString')} ? 'error'"
+        >
+          <label for="photos">Fotos (URLs):</label>
+          <input
+            type="text"
+            id="photos"
+            th:field="*{photosString}"
+            placeholder="ej. /img/compositor1.jpg|/img/compositor2.jpg"
+            th:classappend="${#fields.hasErrors('photosString')} ? 'cssError'"
+          />
+          <span
+            th:if="${#fields.hasErrors('photosString')}"
+            th:errors="*{photosString}"
+            class="error-message"
+          ></span>
+          <small class="form-help"
+            >Separar múltiples URLs de fotos con | (barra vertical)</small
+          >
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            th:text="${mode == 'edit'} ? 'Actualizar Compositor' : 'Añadir Compositor'"
+          >
+            Add Composer
+          </button>
+          <a
+            th:href="${returnToPiece} ? @{/piece/add} : @{/}"
+            class="btn btn-secondary"
+            th:text="${returnToPiece} ? 'Volver a Pieza Musical' : 'Cancelar'"
+          >
+            Cancelar
+          </a>
+          <a
+            th:href="@{/piece/add}"
+            class="btn btn-link"
+            th:if="${mode != 'edit' and !returnToPiece}"
+            >Añadir Pieza Musical En Su Lugar</a
+          >
+        </div>
+      </form>
+    </main>
+
+    <script th:src="@{/js/script.js}"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/headerFragment :: header}"></head>
+  <body>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <div class="back-button">
+      <a th:href="@{/index}" class="button-link">Go back to index</a>
+    </div>
+
+    <div class="compare-section">
+      <h2>Compare composers</h2>
+
+      <label>Composer 1:</label>
+      <select id="composer1">
+        <option
+          th:each="c : ${allComposers}"
+          th:value="${c.stageName()}"
+          th:text="${c.stageName()}"
+        ></option>
+      </select>
+
+      <label>Composer 2:</label>
+      <select id="composer2">
+        <option
+          th:each="c : ${allComposers}"
+          th:value="${c.stageName()}"
+          th:text="${c.stageName()}"
+        ></option>
+      </select>
+
+      <button onclick="compareComposers()">Compare</button>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+davalorib\forms\model\Composer.class
+davalorib\forms\model\MusicalPieceForm.class
+davalorib\forms\model\Manager.class
+davalorib\forms\model\MusicalPiece.class
+davalorib\forms\FormsApplication.class
+davalorib\forms\model\ComposerForm.class
+davalorib\forms\model\CSVUtil.class
+davalorib\forms\model\Instrumentation.class
+davalorib\forms\controller\MiController.class

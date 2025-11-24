@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/headerFragment :: header}"></head>
+  <body>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <div class="back-button">
+      <a th:href="@{/index}" class="button-link">Go back to index</a>
+    </div>
+
+    <div class="search-section">
+      <h2>Search composer by partial name (with regex)</h2>
+      <form th:action="@{/search/name}" method="post">
+        <input
+          type="text"
+          name="searchTerm"
+          th:value="${searchTerm}"
+          placeholder="Enter partial name (e.g., 'franz', 'schu')"
+        />
+        <button type="submit">Search</button>
+      </form>
+
+      <div th:if="${searchResults}" class="search-results">
+        <h3>Search Results for "<span th:text="${searchTerm}"></span>":</h3>
+        <div th:if="${#lists.isEmpty(searchResults)}" class="no-results">
+          <p>No composers found matching your search term.</p>
+        </div>
+        <div th:unless="${#lists.isEmpty(searchResults)}" class="results-list">
+          <ul>
+            <li th:each="composer : ${searchResults}">
+              <a
+                th:href="@{'/composer/' + ${composer.stageName}}"
+                th:text="${composer.stageName}"
+              ></a>
+              <span class="composer-details-search">
+                - <span th:text="${composer.nationality}"></span> (<span
+                  th:text="${composer.birthDate.year}"
+                ></span
+                ><span th:if="${composer.deathDate != null}"
+                  >-<span th:text="${composer.deathDate.year}"></span></span
+                >)
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>Search composer by exact name</h2>
+      <input type="text" id="searchName" placeholder="Full name" />
+      <button onclick="searchByName()">Search</button>
+
+      <h2>Search composer by nationality</h2>
+      <input type="text" id="searchNationality" placeholder="Nationality" />
+      <button onclick="searchByNationality()">Search</button>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+  </body>
+</html>

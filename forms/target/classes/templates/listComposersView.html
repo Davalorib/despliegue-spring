@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Composers</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  </head>
+  <body>
+    <div th:replace="~{fragments/headerFragment :: header}"></div>
+
+    <main class="container">
+      <h1>All Composers</h1>
+      <p class="subtitle">
+        Lista completa de compositores ordenados alfabéticamente
+      </p>
+
+      <div class="composers-list">
+        <div th:each="composer : ${composers}" class="composer-item">
+          <div class="composer-link">
+            <a
+              th:href="@{/composer/{name}(name=${composer.stageName})}"
+              class="composer-name-link"
+            >
+              <h3 th:text="${composer.stageName}">Composer Name</h3>
+            </a>
+            <p class="composer-details">
+              <span th:text="${composer.realName}">Real Name</span>
+              <span th:if="${composer.nationality}" class="nationality">
+                (<span th:text="${composer.nationality}">Nationality</span>)
+              </span>
+            </p>
+            <p class="composer-dates" th:if="${composer.birthDate}">
+              <span th:text="${#temporals.format(composer.birthDate, 'yyyy')}"
+                >Birth Year</span
+              >
+              <span th:if="${composer.deathDate}">
+                -
+                <span th:text="${#temporals.format(composer.deathDate, 'yyyy')}"
+                  >Death Year</span
+                ></span
+              >
+              <span th:unless="${composer.deathDate}"> - Present</span>
+            </p>
+            <p class="piece-count" th:if="${composer.pieces != null}">
+              <strong>Piezas:</strong>
+              <span th:text="${composer.pieces.size()}">0</span>
+            </p>
+            <div
+              style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap"
+            >
+              <a
+                th:href="@{'/composer/edit/' + ${composer.stageName}}"
+                class="btn btn-primary"
+                style="padding: 5px 10px; font-size: 12px"
+              >
+                ✏️ Editar
+              </a>
+              <form
+                th:action="@{'/composer/delete/' + ${composer.stageName}}"
+                method="post"
+                style="display: inline"
+                onsubmit="return confirm('¿estás seguro de que quieres eliminar este compositor y todas sus piezas?');"
+              >
+                <button
+                  type="submit"
+                  class="btn"
+                  style="
+                    background-color: #dc3545;
+                    color: white;
+                    padding: 5px 10px;
+                    font-size: 12px;
+                  "
+                >
+                  🗑️ Eliminar
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${composers.isEmpty()}" class="no-composers">
+        <p>No hay compositores disponibles.</p>
+      </div>
+
+      <div class="navigation-buttons">
+        <a th:href="@{/}" class="btn btn-secondary">← Back to Home</a>
+        <a th:href="@{/pieces/all}" class="btn btn-secondary"
+          >View All Pieces</a
+        >
+        <a th:href="@{/composer/add}" class="btn btn-primary">+ Add Composer</a>
+      </div>
+    </main>
+
+    <script th:src="@{/js/script.js}"></script>
+  </body>
+</html>

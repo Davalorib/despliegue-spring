@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:fragment="header">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <title>My favourite Composers - Davalorib</title>
+  </head>
+
+  <header th:fragment="navigation" class="main-header">
+    <nav class="navigation">
+      <div class="nav-brand">
+        <a th:href="@{/}" class="brand-link">🎼 My Favourite Composers</a>
+      </div>
+      <ul class="nav-menu">
+        <li><a th:href="@{/}" class="nav-link">Home</a></li>
+        <li>
+          <a th:href="@{/composers/list}" class="nav-link">All Composers</a>
+        </li>
+        <li><a th:href="@{/pieces/all}" class="nav-link">All Pieces</a></li>
+        <li class="dropdown">
+          <a href="#" class="nav-link dropdown-toggle">Search ▼</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a th:href="@{/search}" class="dropdown-link">Search Composers</a>
+            </li>
+            <li>
+              <a th:href="@{/search/pieces}" class="dropdown-link"
+                >Search Pieces</a
+              >
+            </li>
+          </ul>
+        </li>
+        <li><a th:href="@{/compare}" class="nav-link">Compare</a></li>
+        <li class="dropdown">
+          <a href="#" class="nav-link dropdown-toggle">Add ▼</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a th:href="@{/composer/add}" class="dropdown-link"
+                >+ Add Composer</a
+              >
+            </li>
+            <li>
+              <a th:href="@{/piece/add}" class="dropdown-link">+ Add Piece</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </header>
+</html>

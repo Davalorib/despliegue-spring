@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/headerFragment :: header}"></head>
+  <body>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <div class="back-button">
+      <a th:href="@{/pieces/all}" class="button-link">Go back to all pieces</a>
+    </div>
+
+    <div class="search-section">
+      <h2>Search musical pieces by partial name (with regex)</h2>
+      <p class="search-help">
+        Search in titles and alternative names. For example: 'sonata',
+        'moonlight', 'symphony'
+      </p>
+
+      <form th:action="@{/search/pieces/name}" method="post">
+        <input
+          type="text"
+          name="searchTerm"
+          th:value="${searchTerm}"
+          placeholder="Enter partial title or alternative name"
+        />
+        <button type="submit">Search</button>
+      </form>
+
+      <div th:if="${pieces}" class="search-results">
+        <h3>Search Results for "<span th:text="${searchTerm}"></span>":</h3>
+        <p
+          class="result-count"
+          th:text="${resultCount} + ' result(s) found'"
+        ></p>
+
+        <div th:if="${#lists.isEmpty(pieces)}" class="no-results">
+          <p>No musical pieces found matching your search term.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(pieces)}" class="results-list">
+          <div class="pieces-container">
+            <div th:each="piece : ${pieces}" class="piece-card">
+              <h4 th:text="${piece.title}" class="piece-title"></h4>
+              <div class="piece-details">
+                <p>
+                  <strong>Composer:</strong>
+                  <a
+                    th:href="@{'/composer/' + ${piece.composerName}}"
+                    th:text="${piece.composerName}"
+                  ></a>
+                </p>
+                <p>
+                  <strong>Year:</strong> <span th:text="${piece.year}"></span>
+                </p>
+                <p>
+                  <strong>Genre:</strong> <span th:text="${piece.genre}"></span>
+                </p>
+                <p>
+                  <strong>Instrumentation:</strong>
+                  <span th:text="${piece.instrumentation.description}"></span>
+                </p>
+
+                <div
+                  th:if="${!#lists.isEmpty(piece.alternativeNames)}"
+                  class="alternative-names"
+                >
+                  <p><strong>Alternative names:</strong></p>
+                  <ul>
+                    <li
+                      th:each="altName : ${piece.alternativeNames}"
+                      th:text="${altName}"
+                    ></li>
+                  </ul>
+                </div>
+
+                <div th:if="${piece.link}" class="piece-link">
+                  <a
+                    th:href="${piece.link}"
+                    target="_blank"
+                    class="external-link"
+                    >Listen/View</a
+                  >
+                </div>
+
+                <div class="piece-actions">
+                  <a
+                    th:href="@{'/piece/edit/' + ${piece.title}}"
+                    class="edit-button"
+                    >Edit</a
+                  >
+                  <form
+                    th:action="@{'/piece/delete/' + ${piece.title}}"
+                    method="post"
+                    style="display: inline"
+                    onsubmit="return confirm('¿estás seguro de que quieres eliminar esta pieza musical?');"
+                  >
+                    <button type="submit" class="delete-button">Delete</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Musical Pieces</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  </head>
+  <body>
+    <div th:replace="~{fragments/headerFragment :: header}"></div>
+
+    <main class="container">
+      <h1>All Musical Pieces</h1>
+      <p class="subtitle">
+        Lista completa de piezas musicales obtenida usando flatMap
+      </p>
+
+      <div class="pieces-grid">
+        <div th:each="piece : ${pieces}" class="piece-card">
+          <h3 th:text="${piece.title}">Piece Title</h3>
+          <p class="composer-name">
+            <strong>Compositor:</strong>
+            <a
+              th:href="@{/composer/{name}(name=${piece.composerName})}"
+              th:text="${piece.composerName}"
+              >Composer Name</a
+            >
+          </p>
+          <p class="piece-info">
+            <strong>Año:</strong> <span th:text="${piece.year}">Year</span> |
+            <strong>Género:</strong>
+            <span th:text="${piece.genre}">Genre</span> |
+            <strong>Instrumentación:</strong>
+            <span th:text="${piece.instrumentation}">Instrumentation</span>
+          </p>
+
+          <div
+            th:if="${piece.alternativeNames != null and !piece.alternativeNames.isEmpty()}"
+            class="alternative-names"
+          >
+            <strong>Nombres alternativos:</strong>
+            <ul>
+              <li
+                th:each="altName : ${piece.alternativeNames}"
+                th:text="${altName}"
+              >
+                Alternative Name
+              </li>
+            </ul>
+          </div>
+
+          <div
+            class="piece-link"
+            style="
+              display: flex;
+              gap: 10px;
+              justify-content: center;
+              flex-wrap: wrap;
+            "
+          >
+            <a th:href="${piece.link}" target="_blank" class="btn btn-primary">
+              🎵 Listen/View
+            </a>
+            <a
+              th:href="@{'/piece/edit/' + ${piece.title}}"
+              class="btn btn-secondary"
+            >
+              ✏️ Editar
+            </a>
+            <form
+              th:action="@{'/piece/delete/' + ${piece.title}}"
+              method="post"
+              style="display: inline"
+              onsubmit="return confirm('¿estás seguro de que quieres eliminar esta pieza musical?');"
+            >
+              <button
+                type="submit"
+                class="btn"
+                style="background-color: #dc3545; color: white"
+              >
+                🗑️ Eliminar
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${pieces.isEmpty()}" class="no-pieces">
+        <p>No hay piezas musicales disponibles.</p>
+      </div>
+
+      <div class="navigation-buttons">
+        <a th:href="@{/}" class="btn btn-secondary">← Back to Home</a>
+        <a th:href="@{/composers/list}" class="btn btn-secondary"
+          >View All Composers</a
+        >
+      </div>
+    </main>
+
+    <script th:src="@{/js/script.js}"></script>
+  </body>
+</html>
